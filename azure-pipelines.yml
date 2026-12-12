@@ -1,7 +1,6 @@
-trigger:
-  branches:
-    include:
-      - main
+# Cloud deployment is manual only; merging a PR must not deploy to AKS.
+trigger: none
+pr: none
 
 variables:
   azureServiceConnection: 'azure-connection'
