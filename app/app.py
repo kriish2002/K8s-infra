@@ -12,7 +12,7 @@ def home():
 
 @app.route("/health")
 def health():
-    return "Healthy"
+    return "Healthy", 200, {"Cache-Control": "no-store"}
 
 
 if __name__ == "__main__":
