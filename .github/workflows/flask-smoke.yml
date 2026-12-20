@@ -24,4 +24,5 @@ jobs:
           docker build -t flask-ci app
           docker run -d --name flask-ci -p 127.0.0.1:5000:5000 flask-ci
           trap 'docker logs flask-ci; docker rm -f flask-ci' EXIT
+          test "$(docker exec flask-ci id -u)" = "10001"
           curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5000/health
