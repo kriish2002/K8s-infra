@@ -23,6 +23,8 @@ jobs:
           set -euo pipefail
           docker build -t flask-ci app
           docker run -d --name flask-ci -p 127.0.0.1:5000:5000 flask-ci
-          trap 'docker logs flask-ci; docker rm -f flask-ci' EXIT
+          trap 'docker logs flask-ci || true; docker rm -f flask-ci || true' EXIT
           test "$(docker exec flask-ci id -u)" = "10001"
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:5000/health
+          # Docker may forward connections before Flask is listening; retry reset/receive errors too.
+          curl --fail --silent --show-error --retry 15 --retry-all-errors \
+            --retry-delay 2 --retry-max-time 35 --max-time 5 http://127.0.0.1:5000/health
