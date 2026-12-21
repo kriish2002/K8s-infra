@@ -22,3 +22,15 @@ Both Azure pipeline YAML files disable YAML CI and PR triggers. Check Azure DevO
 ## Rollback
 
 After explicit operator approval and verification of the target cluster, use `kubectl -n flask-app rollout undo deployment/flask-app` and monitor rollout status. Rollback changes live infrastructure and is not an automatic step.
+
+## Service has no traffic
+
+Compare the Service selector with pod labels and inspect EndpointSlices before restarting anything:
+
+```sh
+kubectl -n flask-app get pods -l app=flask-app --show-labels
+kubectl -n flask-app describe service flask-service
+kubectl -n flask-app get endpointslices -l kubernetes.io/service-name=flask-service -o wide
+````
+
+No ready endpoints usually means a selector mismatch or failing readiness probes. If endpoints exist, confirm Service port and targetPort are both 5000. Check ingress routing separately. Do not expose the internal Service publicly as a troubleshooting shortcut.
