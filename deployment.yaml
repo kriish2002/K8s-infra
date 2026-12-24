@@ -25,10 +25,21 @@ spec:
         app: flask-app
 
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: flask-app
           image: krishaflaskacr2026.azurecr.io/python-flask-app:1.0
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
 
           ports:
             - containerPort: 5000
@@ -54,3 +65,4 @@ spec:
             limits:
               cpu: 500m
               memory: 256Mi
+
