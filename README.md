@@ -86,6 +86,8 @@ kubectl get deployments,pods,services -n flask-app
 kubectl rollout status deployment/flask-app -n flask-app
 ```
 
+The Flask pod does not need Kubernetes API access, so automatic service-account token mounting is disabled.
+
 The root Deployment currently references `krishaflaskacr2026.azurecr.io/python-flask-app:1.0`. Replace this with an image you own, or ensure the cluster can pull from that registry. Without permissions, pods may show `ImagePullBackOff`.
 
 ### Access the application without Ingress
@@ -109,7 +111,7 @@ An NGINX Ingress controller must already exist. The repository Ingress has no ho
 
 ## Azure DevOps CI/CD flow
 
-The checked-in `azure-pipelines.yml` triggers on `main` and defines two stages:
+The checked-in `azure-pipelines.yml` has `trigger: none` and `pr: none`; it must be queued manually. It defines two stages:
 
 1. **Build** — logs into Azure, builds the image using `app/Dockerfile`, authenticates to ACR and pushes a tag based on `$(Build.BuildId)`.
 2. **Deploy** — obtains AKS credentials, applies Kubernetes manifests, updates the Flask Deployment image and waits for the rollout.
@@ -126,7 +128,7 @@ Pipeline parameters currently assume:
 | App image | `python-flask-app` |
 | Namespace | `flask-app` |
 
-> **Safety:** The pipeline includes automatic build/push/deploy behavior for changes to `main`. Review its trigger and Azure permissions before merging or running it. A Windows-specific Docker Desktop path is present in the pipeline and may need adjustment on other agents. `pipeline.yaml` is an alternate sample, not necessarily the pipeline selected in Azure DevOps.
+> **Safety:** The pipeline is manual-only in the checked-in YAML. Queuing it can build, push and deploy; confirm the actual Azure DevOps pipeline settings and permissions before running it. A Windows-specific Docker Desktop path is present in the pipeline and may need adjustment on other agents. `pipeline.yaml` is an alternate sample, not necessarily the pipeline selected in Azure DevOps.
 
 ## Kubernetes practice examples
 
